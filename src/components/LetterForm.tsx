@@ -12,16 +12,27 @@ const LetterForm: React.FC<LetterFormProps> = ({ onCreate, inModal = false }) =>
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!recipient || !content || !unlockAt) return;
-    
-    onCreate(recipient, content, unlockAt);
+    const trimmedRecipient = recipient.trim();
+    const trimmedContent = content.trim();
+    if (!trimmedRecipient || !trimmedContent || !unlockAt) return;
+
+    const unlockDate = new Date(unlockAt);
+    if (isNaN(unlockDate.getTime())) return;
+
+    onCreate(trimmedRecipient, trimmedContent, unlockAt);
     setRecipient('');
     setContent('');
     setUnlockAt('');
   };
 
-  // Prevent selecting dates in the past
-  const nowStr = new Date().toISOString().slice(0, 16);
+  // Local-time ISO string for datetime-local min attribute
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const nowStr = `${y}-${m}-${d}T${hh}:${mm}`;
 
   return (
     <div className={`bg-slate-900/60 backdrop-blur-xl p-6 sm:p-8 rounded-2xl border border-slate-700/50 transition-all duration-500 shadow-[0_0_15px_rgba(168,85,247,0.15)] hover:shadow-[0_0_25px_rgba(217,70,239,0.25)] relative overflow-hidden ${inModal ? '' : 'mb-12 max-w-2xl mx-auto'}`}>

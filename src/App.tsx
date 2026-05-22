@@ -1,12 +1,18 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useLetters } from './hooks/useLetters';
+import { useToast } from './hooks/useToast';
 import HeroSpotlight from './components/HeroSpotlight';
 import LetterFormModal from './components/LetterFormModal';
 import LetterList from './components/LetterList';
 
 const App: React.FC = () => {
-  const { letters, createLetter, deleteLetter } = useLetters();
+  const { letters, createLetter, deleteLetter, storageError } = useLetters();
+  const { showToast } = useToast();
   const [isFormOpen, setFormOpen] = useState(false);
+
+  useEffect(() => {
+    if (storageError) showToast(storageError);
+  }, [storageError, showToast]);
 
   const openForm = useCallback(() => setFormOpen(true), []);
   const closeForm = useCallback(() => setFormOpen(false), []);

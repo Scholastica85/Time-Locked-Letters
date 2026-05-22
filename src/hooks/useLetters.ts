@@ -87,15 +87,23 @@ export function useLetters() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(mocks));
       return mocks;
     } catch (e) {
-      console.error('Failed to parse stored letters', e);
-      return [];
+      console.error('Failed to read from localStorage, falling back to mock data', e);
+      return createMockLetters();
     }
   });
+
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(letters));
+      setStorageError(null);
     } catch (e) {
+      if (e instanceof DOMException && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+        setStorageError('Storage is full. Your changes may not be saved across sessions.');
+      } else {
+        setStorageError('Unable to save changes to local storage.');
+      }
       console.error('Failed to save letters to localStorage', e);
     }
   }, [letters]);
@@ -122,5 +130,6 @@ export function useLetters() {
     letters,
     createLetter,
     deleteLetter,
+    storageError,
   };
 }
